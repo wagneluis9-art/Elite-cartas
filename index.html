@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cartas da elite</title>
+
+    <style>
+        /* Configurações básicas e tipografia */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: #e4002b; /* Vermelho Portugal */
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            width: 90%; /* Ajuste para o menu */
+            max-width: 1200px;
+            display: flex; /* Para alinhar o título e o menu */
+            justify-content: space-between; /* Espaço entre eles */
+            align-items: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2em; /* Tamanho maior para o título principal */
+        }
+
+        nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+        }
+
+        nav ul li {
+            margin-left: 20px;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: color 0.3s ease;
+        }
+
+        nav ul li a:hover {
+            color: #ffcc00; /* Amarelo ao passar o mouse */
+        }
+
+        /* Estilos para a seção "Acerca" */
+        .about-section {
+            background-color: white;
+            border: 2px solid #0061a8;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            opacity: 0; /* Começa oculto */
+            transform: translateY(20px); /* Começa um pouco abaixo */
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            pointer-events: none; /* Não interage quando oculto */
+            position: fixed; /* Fixa na tela */
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) translateY(20px);
+            z-index: 1000; /* Garante que fique por cima de tudo */
+        }
+
+        .about-section.visible {
+            opacity: 1;
+            transform: translate(-50%, -50%) translateY(0);
+            pointer-events: auto; /* Permite interagir quando visível */
+        }
+
+        .about-section img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%; /* Imagem redonda */
+            object-fit: cover;
+            border: 5px solid #e4002b;
+            margin-bottom: 20px;
+        }
+
+        .about-section h2 {
+            color: #e4002b;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .about-section p {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .about-section .close-btn {
+            background-color: #e4002b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        .about-section .close-btn:hover {
+            background-color: #a80020;
+        }
+
+        /* Overlay para escurecer o fundo quando a seção "Acerca" estiver visível */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px); /* Efeito de desfoque */
+            z-index: 999; /* Abaixo da seção "Acerca" */
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .overlay.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+
+        /* Estilos das cartas (mantidos do código anterior) */
+        .card-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            perspective: 1000px; /* Necessário para o efeito 3D */
+        }
+
+        .card {
+            width: 300px;
+            height: 400px;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            transform-style: preserve-3d;
+            border-radius: 15px;
+        }
+
+        .card-front,
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            color: #333;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+            border: 5px solid #0061a8; /* Borda Azul Portugal */
+        }
+
+        .card-front img {
+            width: 90%;
+            height: auto;
+            max-height: 70%;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 3px solid #e4002b;
+        }
+
+        .card-front h2 {
+            color: #e4002b;
+            margin: 5px 0;
+            font-size: 1.8em;
+        }
+
+        .card-front .position {
+            background-color: #0061a8;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-top: -5px;
+        }
+
+        .card-front .click-prompt {
+            font-size: 0.9em;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #0061a8 0%, #003a66 100%); /* Azul Escuro */
+            color: white;
+            transform: rotateY(180deg);
+            justify-content: flex-start;
+            text-align: left;
+        }
+
+        .card-back h3 {
+            width: 100%;
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 2px solid white;
+            padding-bottom: 10px;
+        }
+
+        .card-back p {
+            font-size: 1.1em;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .card-back .description {
+            font-style: italic;
+            margin-top: 15px;
+            padding: 10px;
+            border-left: 5px solid yellow;
+        }
+
+        /* Responsividade (opcional, mas recomendado) */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 15px;
+            }
+            nav ul {
+                margin-top: 15px;
+            }
+            nav ul li {
+                margin: 0 10px;
+            }
+            h1 {
+                font-size: 1.5em;
+            }
+            .card-container {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Cartas dos Jogadores da Elite 🏆</h1>
+        <nav>
+            <ul>
+                <li><a href="#" id="about-link">Acerca</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="card-container">
+
+        <div class="card" data-player="Fredy_Marques">
+            <div class="card-inner">
+                <div class="card-front">
+                    <img src="Fredy.jpg" alt="Foto de Fredy-Marques Menbro da elite">
+                    <h2>Fredy Marques</h2>
+                    <p class="position">Finalização</p>
+                    <p class="click-prompt">Clique!</p>
+                </div>
+                <div class="card-back">
+                    <h3>Fredy Marques</h3>
+                    <p>⭐ Bom no free fire</p>
+                    <p>🏆 Tem 1 champions league </p>
+                    <p>🏟️ Joga com baÿern munich</p>
+                    <p>🎮Joga Call of Duty</p>
+                    <p>🎮Bom no Grand Theft Auto </p>
+                    <p class="description">Uma lenda no Xbox e na ́playstation</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-player="Wagne_Bernardo">
+            <div class="card-inner">
+                <div class="card-front">
+                    <img src="IMG_20250717_152144_777~2.jpg" alt="Foto de Wagne_Bernardo">
+                    <h2>Wagne Bernardo</h2>
+                    <p class="position">dribles</p>
+                    <p class="click-prompt">Clique!</p>
+                </div>
+                <div class="card-back">
+                    <h3>Wagne Bernardo</h3>
+                    <p>⭐ Bom nos jogos de missão</p>
+                    <p>🏆 Tem 3 champions league</p>
+                    <p>🏟️ Joga com PSG</p>
+                    <p>🎮Bom no Grand Theft Auto</p>
+                    <p>🎮Bom no Call of duty</p>
+                    <p class="description">Uma lenda no ́playstation, o menbro mais habilidoso.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-player="Samuel_Monteiro">
+            <div class="card-inner">
+                <div class="card-front">
+                    <img src="IMG-20251116-WA0000.jpg" alt="Foto de Samuel Monteiro">
+                    <h2>Samuel Monteiro</h2>
+                    <p class="position">Boa visão</p>
+                    <p class="click-prompt">Clique!</p>
+                </div>
+                <div class="card-back">
+                    <h3>Samuel Monteiro</h3>
+                    <p>⭐ Bom no football</p>
+                    <p>🛡️ Qualidade dos passes no Fifa</p>
+                    <p>🏟️ Joga com Real Madrid </p>
+                    <p>🏆Tem 1 champions league </p>
+                    <p>🎮Bom no Mortal kombat</p>
+                    <p class="description">Bom na ́playstation 4.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-player="Augusto_Troco">
+            <div class="card-inner">
+                <div class="card-front">
+                    <img src="augusto.jpg" alt="Foto de Augusto Troco">
+                    <h2>Augusto Troco</h2>
+                    <p class="position">Versátil</p>
+                    <p class="click-prompt">Clique!</p>
+                </div>
+                <div class="card-back">
+                    <h3>Augusto Troco</h3>
+                    <p>⭐ Bom no football </p>
+                    <p>🪄 Conhece bem os jagadores </p>
+                    <p>🏟️ Joga com Arsenal</p>
+                    <p>🎮 Bom no Blue</p>
+                    <p>🎮 Iniciante no Free fire</p>
+                    <p class="description">Bom na playstation 2 e 3 Más tem que treinar mais.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="about-section" id="about-section">
+        <img src="wagne-1.jpg" alt="Imagem do Criador">
+        <h2>Criador das Cartas</h2>
+        <p>Desenvolvido por: Wagne Luis Bernardo</p>
+        <p>Número/Contacto: 945111443</p>
+        <p>Email: wagneluis9@gmail.com</p>
+        <button class="close-btn" id="close-about">Fechar</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Lógica para virar as cartas
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(function(card) {
+                card.addEventListener('click', function() {
+                    this.classList.toggle('is-flipped');
+                });
+            });
+
+            // Lógica para o menu "Acerca"
+            const aboutLink = document.getElementById('about-link');
+            const aboutSection = document.getElementById('about-section');
+            const closeAboutBtn = document.getElementById('close-about');
+            const overlay = document.getElementById('overlay');
+
+            // Abre a seção "Acerca"
+            aboutLink.addEventListener('click', function(event) {
+                event.preventDefault(); // Impede que o link navegue para outro lugar
+                aboutSection.classList.add('visible');
+                overlay.classList.add('visible');
+            });
+
+            // Fecha a seção "Acerca" ao clicar no botão ou no overlay
+            closeAboutBtn.addEventListener('click', function() {
+                aboutSection.classList.remove('visible');
+                overlay.classList.remove('visible');
+            });
+
+            overlay.addEventListener('click', function() {
+                aboutSection.classList.remove('visible');
+                overlay.classList.remove('visible');
+            });
+        });
+    </script>
+</body>
+</html>
